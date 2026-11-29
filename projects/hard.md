@@ -60,15 +60,15 @@ These projects demonstrate the ability to develop complete hardware-software sys
 
 Software projects, emulators, development tools, and low-level programming work related to hardware platforms, without requiring the development of a custom physical electronic device.
 
+- **[Buildex — Hardware Architecture Documentation Generator](https://github.com/hww/buildex)** — Python-based engineering tool for generating SVG architecture diagrams, register maps, and validated Markdown specifications from YAML descriptions. `[Software]` `[Python]`
+
 - **[Aleste LX Platform & BIOS Development Kit](https://github.com/hww/aleste-xi-bios)** — Virtual 8-bit hardware platform, Z80 assembly BIOS, modular driver ABI, and GDB-enabled emulator. `[Emulation]` `[Software]`
 
-- **[Buildex — Hardware Architecture Documentation Generator](https://github.com/hww/buildex)** — Python-based engineering tool for generating SVG architecture diagrams, register maps, and validated Markdown specifications from YAML descriptions. `[Software]` `[Python]`
+- **[Aleste EX - Magic Sound Player Reverse Engineering](https://github.com/hww/magic-sound-player)** — Reverse-engineered and annotated Z80 assembly source of a 1993 four-channel DMA audio tracker player for the Aleste 520EX. `[Software]` `[IDA-Pro]
 
 - **[Aleste 520EX Computer Emulator](/projects/caprice32/)** — Software emulation of legacy computer hardware. `[Software]`
 
 - **[Nintendo 64 Mini-Game](/projects/n64_game)** — Low-level software development for the Nintendo 64 platform. `[Software]`
-
-- **[Magic Sound STM Player — Z80 Disassembly](https://github.com/hww/magic-sound-player)** — Reverse-engineered and annotated Z80 assembly source of a 1993 four-channel DMA audio tracker player for the Aleste 520EX. `[Software]` `[IDA-Pro]
 
 - **[Crazy Claw Emojis Arcade Game](/projects/crazy_claw_emojis)** — Software development for a commercial arcade game. `[Software]` `[Unity]` `[Golang]`
 
