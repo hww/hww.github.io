@@ -22,7 +22,7 @@ Some projects also include software, emulators, or firmware developed by other t
 
 - **[Nintendo 64 Hardware Debugger](/projects/n64_debugger)** — Hardware-assisted console debugging system, combining custom hardware interfaces with supporting software tools. `[SCH]` `[PCB]` `[RTL]` `[FPGA]` `[Software]` 
 
-- **[Digital Signal Processing & Real-Time Audio](/projects/remis/)** — DSP-based audio processing and real-time sound synthesis, combining hardware and embedded software. `[DSP]` `[SCH]` `[PCB]` `[RTL]` `[FPGA]` `[Firmware]` `[Software]`
+- **[Digital Signal Processing & Real-Time Audio](/projects/remis/)** — DSP & FPGA -based audio processing and real-time sound synthesis, combining hardware and embedded software. `[DSP]` `[SCH]` `[PCB]` `[RTL]` `[FPGA]` `[Firmware]` `[Software]`
 
 ---
 
