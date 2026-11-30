@@ -15,8 +15,8 @@ The software runs on a normal PC for game applications with Rocket OS, a Linux e
 
 ## Awards
 
-![AMOA Fun Award](/projects/crazy_claw_original/amoa.jpg)
-![Major Fun Award](/projects/crazy_claw_original/major_fun_award.png)
+![AMOA Fun Award](./amoa.jpg)
+![Major Fun Award](./major_fun_award.png)
 
 ## External references
 
@@ -24,5 +24,5 @@ The software runs on a normal PC for game applications with Rocket OS, a Linux e
 
 ## Images
 
-![Crazy Claw Dual Players](/projects/crazy_claw_original/2-players-machine_1_orig.jpg "Standard 2-player model, 52 wide 42 deep inches")
+![Crazy Claw Dual Players](./2-players-machine_1_orig_p.jpg "Standard 2-player model, 52 wide 42 deep inches")
 

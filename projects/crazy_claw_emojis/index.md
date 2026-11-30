@@ -11,7 +11,8 @@ The software runs on a normal PC for game applications with Rocket OS, a Linux e
 - Lead game developer (Crazy Claw game was made with Unity3D and sound-system)
 - NXPK81 based I/O board circuit and PCB design with Altium DXP
 
-![CRAZY CLAW the Emojis](/projects/crazy_claw_emojis/crazy_claw_emojis_triple.png)
+**Emoji in the Peter Piper Pizza Game Center**
+![CRAZY CLAW the Emojis](./Peter%20Piper%20Pizza.jpg)
 
 ## External references
 
