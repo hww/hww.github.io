@@ -26,5 +26,5 @@ The software runs on a normal PC for game applications with Rocket OS, a Linux e
 
 ## Images
 
-![Crazy Claw Dual Players](./2-players-machine_1_orig_p.jpg)
+![Crazy Claw Dual Players](./2-players-machine_1_orig_p.JPG)
 
