@@ -6,6 +6,8 @@ The system was three years in development including cabinet, multi-game framewor
 
 The software runs on a normal PC for game applications with Rocket OS, a Linux environment providing common I/O, settings, networking and bookkeeping. 
 
+![Crazy Claw Dual Players](./2-players-machine_1_orig_p.jpg)
+
 **My responsibilities:**
 
 - Lead game developer (Crazy Claw game was made with Unity3D and sound-system)
@@ -24,5 +26,5 @@ The software runs on a normal PC for game applications with Rocket OS, a Linux e
 
 ## Images
 
-![Crazy Claw Dual Players](./2-players-machine_1_orig_p.jpg "Standard 2-player model, 52 wide 42 deep inches")
+![Crazy Claw Dual Players](./2-players-machine_1_orig_p.jpg)
 
