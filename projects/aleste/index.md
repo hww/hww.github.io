@@ -20,3 +20,17 @@ I was the principal designer on the Aleste 520EX project. I designed the compute
 
 ![Aleste 520EX - Test Screen](/projects/aleste/test_screenshot.png "BIOS Test Screen")
 
+## Events
+
+---
+
+*2026* 
+
+Club AUA (Asociación de Usuarios de Amstrad) is presenting Aleste at their booth at Salón del Videojuego Madrid this weekend.
+
+![20256 Alste at Salón del Videojuego Madrid](./aua-2026.jpg)
+
+It’s an incredible feeling to see a project I built being showcased at a live retrocomputing event in Spain. Big thank you to the Club AUA folks for featuring Aleste and supporting the platform!
+
+---
+
