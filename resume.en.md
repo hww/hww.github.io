@@ -110,7 +110,7 @@ Project: a trusted software environment for critical infrastructure, with protec
 
 ### Arcadia VR
 
-**CTO / Head of Hardware & Software** · 2020–2023 · Moscow, Russia · Remote
+**CTO / Head of Hardware & Software** · 2020–2023 · Moscow, Russia 
 
 - **Technical and strategic leadership:** defined the company’s technical direction, audited the codebase, conducted code reviews, and provided technical and business consulting. Helped build the engineering team and mentored developers.
 - Deployed internal server infrastructure and automated CI/CD pipelines and build farms, supporting releases of REQUISITION VR and Jentrix.
