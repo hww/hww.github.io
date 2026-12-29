@@ -1,0 +1,86 @@
+kind: const
+name: roslink_const
+title: "ROS-Link Protocol Parameters"
+values:
+  - {name: SLOTS_PER_PEER, value: 128,  description: "Virtual channels per initiator (7-bit space)"}
+  - {name: RESET_ID,       value: 0x80, description: "Reserved ID for unprompted !reset banner"}
+  - {name: WINDOW_SIZE,    value: 16,   description: "Default deduplication sliding window (W < 64)"}
+  - {name: MAX_RETRIES,    value: 5,    description: "Default bounded retransmission attempts (N)"}
+  - {name: T_PROC_MS,      value: 100,  description: "Default round-trip processing allowance, ms"}
+---
+kind: bitfield
+name: roslink_id
+title: "ROS-Link Message Identifier (ID · 8 bits)"
+width: 8
+fields:
+  - name: SEQ
+    bits:
+      - 6
+      - 0
+    access: rw
+    description: "Channel slot (0..127 for Host) or sequence number (1..127 for MCU; 0 reserved for !reset)"
+  - name: INIT
+    bit: 7
+    access: rw
+    description: "Transaction initiator: 0 = Host-initiated (0x00..0x7F: commands, queries), 1 = MCU-initiated (0x80..0xFF: async events, deferred results). Replies preserve the initiator's ID."
+---
+kind: packet
+name: roslink_frame
+title: "ROS-Link Wire Frame Layout"
+fields:
+  - {name: ID,      size: 8,   ref: roslink_id,     description: "8-bit ID encoded as 2 lowercase hex chars (%02x)"}
+  - {name: PAYLOAD, size: "*",                      description: "Variable-length 7-bit ASCII / hex payload"}
+  - {name: CRC32,   size: 32,  covers: [ID, PAYLOAD], description: "IEEE 802.3 CRC-32 over ASCII ID+PAYLOAD (8 hex chars)"}
+  - {name: TERM,    size: 8,   value: 0x0A,         description: "Frame delimiter ('\\n')"}
+
+---
+kind: sequence
+name: roslink_sync
+title: "Pattern A: Synchronous Request-Response (Immediate Answer)"
+actors:
+  - {name: Host, title: "Host (Peer A)"}
+  - {name: MCU,  title: "MCU (Peer B)"}
+steps:
+  - {from: Host, to: Host, label: "Alloc slot ID = 0x05"}
+  - {from: Host, to: MCU,  packet: roslink_frame, label: "[0x05] \"gpi\" + CRC"}
+  - {from: MCU,  to: MCU,  label: "Execute & cache reply"}
+  - {from: MCU,  to: Host, packet: roslink_frame, reply: true, label: "[0x05] \"sw 0001 0000\" + CRC"}
+  - {from: Host, to: Host, label: "Close & release slot 0x05"}
+---
+kind: sequence
+name: roslink_async
+title: "Pattern B: Two-Phase Asynchronous Execution"
+actors:
+  - {name: Host, title: "Host (Peer A)"}
+  - {name: MCU,  title: "MCU (Peer B)"}
+steps:
+  - {note: "Phase 1: Task Submission", over: [Host, MCU]}
+  - {from: Host, to: MCU,  packet: roslink_frame, label: "[0x06] \"dispense 1 5\" + CRC"}
+  - {from: MCU,  to: Host, packet: roslink_frame, reply: true, label: "[0x06] \"+\" + CRC (Queued)"}
+  - {from: Host, to: Host, label: "Release slot 0x06"}
+  - {delay: "Link remains free while hardware task runs"}
+  - {note: "Phase 2: Deferred Completion Event", over: [Host, MCU]}
+  - {from: MCU,  to: Host, packet: roslink_frame, label: "[0x81] \"!dispense 1 1 4\" + CRC"}
+  - alt: "ACK received"
+    steps:
+      - {from: Host, to: MCU, packet: roslink_frame, reply: true, label: "[0x81] \"+\" + CRC"}
+    else:
+      - {from: MCU, to: Host, packet: roslink_frame, label: "[0x81] Retry (deduplicated)", lost: true}
+---
+kind: fsm
+name: roslink_channel_fsm
+title: "Host Virtual Channel Lifecycle"
+initial: FREE
+states:
+  - {name: FREE,   description: "Slot available in pool (0x00..0x7F)"}
+  - {name: ACTIVE, description: "Frame sent, waiting for matching ID"}
+  - {name: DONE,   description: "Reply received (ok = true)"}
+  - {name: ERR,    description: "ErrTimeout or ErrChannelClosed"}
+transitions:
+  - {from: FREE,   to: ACTIVE, when: "Alloc() & Tx()",       do: "start T_wait, retries=0"}
+  - {from: ACTIVE, to: ACTIVE, when: "T_wait && retries < N", do: "retransmit, retries++"}
+  - {from: ACTIVE, to: DONE,   when: "Rx(matching ID)",      do: "deliver payload"}
+  - {from: ACTIVE, to: ERR,    when: "T_wait && retries == N", do: "ErrTimeout"}
+  - {from: ACTIVE, to: ERR,    when: "Rx(!reset)",           do: "ErrChannelClosed"}
+  - {from: DONE,   to: FREE,   when: "Release()",            do: "close(ch), slot = nil"}
+  - {from: ERR,    to: FREE,   when: "Release()",            do: "close(ch), slot = nil"}

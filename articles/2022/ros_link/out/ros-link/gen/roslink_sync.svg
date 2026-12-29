@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="344" viewBox="95 84 512 344">
+<title>Pattern A: Synchronous Request-Response (Immediate Answer)</title>
+<defs>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<rect width="6" height="6" fill="#FFFFFF"/><line x1="0" y1="0" x2="0" y2="6" stroke="#B0B0B0" stroke-width="2"/></pattern>
+<pattern id="xpat" width="8" height="8" patternUnits="userSpaceOnUse">
+<rect width="8" height="8" fill="#FFFFFF"/><path d="M0 0L8 8M8 0L0 8" stroke="#C07070" stroke-width="1"/></pattern>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+<path d="M0 0L10 5L0 10z" fill="#000000"/></marker>
+</defs>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}.m{font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace}</style>
+<rect x="95" y="84" width="512" height="344" fill="#FFFFFF"/>
+<line x1="163.1" y1="124" x2="163.1" y2="422" stroke="#555555" stroke-width="1" stroke-dasharray="3 4"/>
+<rect x="101.1" y="90" width="124" height="34" fill="#F2F2F2" stroke="#000000" stroke-width="1.5"/>
+<text x="163.1" y="112" font-size="14" text-anchor="middle" fill="#000000" font-weight="700">Host (Peer A)</text>
+<line x1="409.2" y1="124" x2="409.2" y2="422" stroke="#555555" stroke-width="1" stroke-dasharray="3 4"/>
+<rect x="346.5" y="90" width="125.5" height="34" fill="#F2F2F2" stroke="#000000" stroke-width="1.5"/>
+<text x="409.2" y="112" font-size="14" text-anchor="middle" fill="#000000" font-weight="700">MCU (Peer B)</text>
+<text x="209.1" y="180" font-size="13" text-anchor="start" fill="#000000" font-weight="700">Alloc slot ID = 0x05</text>
+<path d="M 163.07310000000004 166 h 36 v 22 h -36" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="286.1" y="226" font-size="13" text-anchor="middle" fill="#000000" font-weight="700">[0x05] &quot;gpi&quot; + CRC</text>
+<path d="M 163.07310000000004 234 L 409.2193000000001 234" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="455.2" y="278" font-size="13" text-anchor="start" fill="#000000" font-weight="700">Execute &amp; cache reply</text>
+<path d="M 409.2193000000001 264 h 36 v 22 h -36" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="286.1" y="324" font-size="13" text-anchor="middle" fill="#000000" font-weight="700">[0x05] &quot;sw 0001 0000&quot; + CRC</text>
+<path d="M 409.2193000000001 332 L 163.07310000000004 332" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)" stroke-dasharray="7 4"/>
+<text x="209.1" y="376" font-size="13" text-anchor="start" fill="#000000" font-weight="700">Close &amp; release slot 0x05</text>
+<path d="M 163.07310000000004 362 h 36 v 22 h -36" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+</svg>
