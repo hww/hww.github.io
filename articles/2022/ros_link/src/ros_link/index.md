@@ -11,6 +11,7 @@
 **ROS-Link** is a lightweight, full-duplex, multiplexed transport protocol designed to bridge high-level host software (e.g., Go, C++, game engines, backend services) and resource-constrained microcontrollers (RTOS / bare-metal) over simple byte-stream interfaces (UART, USB CDC, TCP/Unix sockets).
 
 ### Core Architectural Principles
+
 * **Channel-Oriented Abstraction:** Modeled after Communicating Sequential Processes (CSP), Transputer links, and Go channels. Multiple independent drivers, threads, or goroutines share a single physical link concurrently without blocking one another.
 * **Symmetric Dual-Initiator Topology:** Either peer (Host or MCU) can initiate a transaction at any time without master-slave polling overhead.
 * **Two-Phase Execution Model:** Supports both low-latency synchronous RPC (`immediate answer`) and non-blocking asynchronous operations (`two-phase deferred response`).
@@ -23,6 +24,7 @@
 ROS-Link uses an **8-bit Message Identifier (`ID`, `0x00–0xFF`)** to route packets to virtual channels and prevent identifier collisions between the two peers without hardware bus arbitration.
 
 ### 2.1 Direction Bit Partitioning
+
 The 8-bit `ID` space is split into two equal 7-bit ranges (`128` slots per peer) using the Most Significant Bit (`MSB`, bit 7):
 
 {{auto:roslink_id}}
@@ -30,6 +32,7 @@ The 8-bit `ID` space is split into two equal 7-bit ranges (`128` slots per peer)
 {{table:roslink_const}}
 
 ### 2.2 Sequence & Allocation Rules
+
 * **Host-Initiated (`0x00–0x7F`):** The Host allocates a free slot `ID` from a local pool of 128 virtual channels, binds a response channel/callback to it, and releases the slot upon receiving a matching `ID` reply, timeout, or link reset.
 * **MCU-Initiated (`0x80–0xFF`):**
   * `ID = 0x80` (`seq = 0`) is strictly reserved for the unprompted `!reset` control banner and **must not** be used for regular unprompted events.
@@ -52,6 +55,7 @@ ROS-Link operates on line-delimited ASCII/hexadecimal frames (`\n`-terminated) f
 4. **`TERM` (`0x0A` / `\n`):** Frame delimiter. Any `\r` (`0x0D`) characters preceding `\n` are stripped by the receiver.
 
 ### 3.2 Frame Validation & Error Handling
+
 Upon receiving a `\n`-terminated line:
 1. Check minimum length (`>= 10` characters: `2` ID + `0` payload + `8` CRC; `>= 11` characters for frames with a non-empty payload such as `"+"`).
 2. Parse `ID` and `CRC32` hex fields; compute `CRC32` over the raw ASCII slice `frame[0 : len-8]`.
@@ -64,22 +68,26 @@ Upon receiving a `\n`-terminated line:
 ROS-Link supports two primary communication patterns over the same physical link.
 
 ### 4.1 Application-Level Payload Conventions
+
 The transport layer treats `PAYLOAD` as an opaque string, but standardizes two minimal conventions for interoperability:
 * **`"+"` (Minimal Acknowledgment):** Reserved as the standard positive acknowledgment when a command succeeds with no return data, or as a transport-level receipt for unprompted messages.
 * **`"-<CODE>"` (Application Error):** Prefix `"-"` indicates an application-level execution or argument error (e.g., `"-ERR_ARGS"`). Transport layers do not interpret or retry application errors; they deliver them directly to the waiting caller.
 
 ### 4.2 Pattern A: Synchronous Request-Response (`Immediate Answer`)
+
 Used for fast operations (reading GPIO states, setting parameters, querying status).
 
 {{auto:roslink_sync}}
 
 ### 4.3 Pattern B: Two-Phase Asynchronous Execution (`Deferred Response`)
+
 Used for slow mechanical actions (dispensing items, printing, cryptographic challenges) or spontaneous hardware events (button press, sensor trigger) so the shared link is never blocked.
 
 {{auto:roslink_async}}
 
 1. **Phase 1 (Task Submission):** Host sends a command (`ID < 0x80`) and immediately receives `"+"` confirming the task is queued. Host releases channel `0x06`.
 2. **Phase 2 (Completion / Event):** When the operation finishes, MCU initiates a new transaction (`ID >= 0x81`, e.g., `0x81`) carrying the result payload. Host immediately replies with `[ID: 0x81] "+"` to confirm delivery.
+
 ---
 
 ## 5. Reliability, Retransmissions & Deduplication
@@ -89,10 +97,17 @@ Because ROS-Link is designed for reliable short-haul links (board-to-board UART/
 {{auto:roslink_channel_fsm}}
 
 ### 5.1 Initiator Retransmission Policy & Channel States
+
 * **Dynamic Timeout Calculation:** When sending a request, the timeout $T_{wait}$ accounts for UART serialization latency (assuming 10 bits per character for standard `8N1` framing) plus processing overhead on both peers:
-  $$T_{wait} = \frac{(L_{tx} + L_{rx}) \times 10}{\text{BaudRate}} + T_{proc}$$
-  where $L_{tx}$ and $L_{rx}$ are the total wire lengths in characters (including `ID`, `PAYLOAD`, `CRC32`, and `\n`), and $T_{proc}$ is the combined round-trip processing allowance (typically `100 ms`).
+
+$$
+T_{wait} = \frac{(L_{tx} + L_{rx}) \times 10}{\text{BaudRate}} + T_{proc}
+$$
+
+where $L_{tx}$ and $L_{rx}$ are the total wire lengths in characters (including `ID`, `PAYLOAD`, `CRC32`, and `\n`), and $T_{proc}$ is the combined round-trip processing allowance (typically `100 ms`).
+
 * **Bounded Retries:** If no matching `ID` response arrives within $T_{wait}$, the initiator retransmits the exact same frame (preserving `ID` and `CRC32`) up to $N$ times (typically $N = 5$).
+
 * **Distinct Termination Outcomes:** A waiting virtual channel terminates in one of three distinct states:
   1. **Success (`ok = true`):** Matching `ID` reply received; channel is closed and slot is released.
   2. **Timeout Error (`ok = false, err = ErrTimeout`):** All $N$ attempts expired without reply; channel is closed, slot is released, and link watchdog/recovery may be triggered.
@@ -103,9 +118,15 @@ Because ROS-Link is designed for reliable short-haul links (board-to-board UART/
 If an acknowledgment (`"+"` or response) is lost in transit, the initiator will retransmit the request with the same `ID`. To guarantee **idempotency** (preventing double execution of commands):
 
 * **Window Size Invariant:** To prevent sequence wrap-around ambiguity within the 7-bit (`128`-value) space, the deduplication window size $W$ must strictly satisfy:
-  $$W < \frac{128}{2} \quad (W < 64)$$
-  A default window size of **$W = 16$** leaves a safe margin of `112` sequence steps before any `ID` can be reused.
+
+$$
+W < \frac{128}{2} \quad (W < 64)
+$$
+
+A default window size of **$W = 16$** leaves a safe margin of `112` sequence steps before any `ID` can be reused.
+
 * **Responder Reply Cache (MCU side):** Maintains a circular buffer of the last $W$ processed requests (`0x00–0x7F`). If an incoming `ID` matches an active entry in the window, the responder **does not re-execute** the command; it simply retransmits the cached response payload.
+
 * **Sequence Window Filter (Host side):** Tracks `nextExpectedSeq` (`1..127`) for incoming MCU-initiated frames (`0x81–0xFF`) using signed modulo-128 arithmetic (`seq = id - 0x80`):
   $$\Delta = (\text{seq} - \text{nextExpectedSeq} + 64) \bmod 128 - 64$$
   * $\Delta = 0$: New valid packet. Send `"+"` ACK, advance `nextExpectedSeq` (wrapping `127 -> 1`), and dispatch payload.
@@ -117,14 +138,18 @@ If an acknowledgment (`"+"` or response) is lost in transit, the initiator will 
 ## 6. Session Reset, Resynchronization & Versioning
 
 ### 6.1 Reset Barrier (`!reset`)
+
 To handle MCU reboots or hot-plug events cleanly:
+
 1. Upon boot, the MCU emits an unprompted reset banner using the reserved identifier `0x80`: `[ID: 0x80] "!reset" + CRC`.
+
 2. Receiving `"!reset"` acts as a global synchronization barrier:
    * **MCU side:** Clears its `W`-slot reply cache (`0x00–0x7F`) and resets its outgoing unprompted sequence counter to `seq = 1` (next event will use `ID = 0x81`).
    * **Host side:** Resets `nextExpectedSeq = 1` (for `0x81–0xFF`), resets its outgoing slot allocator index (`0x00–0x7F`), and broadcast-closes all pending virtual channels with `ErrChannelClosed` so waiting threads unblock immediately without leaking slots.
    * The Host then executes its out-of-band hardware configuration sequence (`ConfigCLI`).
 
 ### 6.2 Protocol Versioning
+
 ROS-Link frames do not carry a wire-level version header in order to keep frame overhead constant at 11 bytes (`ID` + `CRC32` + `\n`). Protocol compatibility and capability negotiation are performed **out-of-band during the post-reset configuration phase (`ConfigCLI`)** via an explicit handshake command (e.g., querying firmware/protocol version before enabling operational drivers).
 
 ---
