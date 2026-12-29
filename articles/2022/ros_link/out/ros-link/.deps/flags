@@ -1,1 +1,0 @@
--I src/ros-link -I src/ros-link/spec -I plugins -I /mnt/d/projects/hww/_python/bitloom.git/plugins --require src/ros-link/spec/roslink.yaml --require /mnt/d/projects/hww/_python/bitloom.git/plugins/connector.py --require /mnt/d/projects/hww/_python/bitloom.git/plugins/packet.py --require /mnt/d/projects/hww/_python/bitloom.git/plugins/sequence.py --gen out/ros-link/gen --lang en
