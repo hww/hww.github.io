@@ -26,17 +26,6 @@
     <meta name="twitter:title" content="HWW Portfolio | Software and Hardware Developer">
     <meta name="twitter:description" content="Архитектурные исследования, разборы игровых движков и проектирование электроники полного цикла.">
 
-    <!-- Формулы -->
-    <link rel="stylesheet" href="https://jsdelivr.net" crossorigin="anonymous">
-    <script defer src="https://jsdelivr.net" crossorigin="anonymous"></script>
-    <script defer src="https://jsdelivr.net" crossorigin="anonymous"
-        onload="renderMathInElement(document.body, {
-          delimiters: [
-            {left: '$$', right: '$$', display: true},
-            {left: '$', right: '$', display: false}
-          ]
-        });"></script>
-    
     <!-- Яндекс Верификация -->
     <meta name="yandex-verification" content="01c62aa7f50429d6">
     
@@ -152,14 +141,31 @@
 
     <!-- Поддержка математических формул LaTeX (MathJax) -->
     <script>
-      MathJax = {
+      window.MathJax = {
         tex: {
           inlineMath: [['$', '$'], ['\\(', '\\)']],
-          displayMath: [['$$', '$$'], ['\\[', '\\]']]
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true
+        },
+        options: {
+          renderActions: {
+            findScript: [10, function (doc) {
+              for (const node of document.querySelectorAll('script[type^="math/tex"]')) {
+                const display = !!node.type.match(/; *mode=display/);
+                const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display);
+                const text = document.createTextNode('');
+                node.parentNode.replaceChild(text, node);
+                math.start = {node: text, delim: '', n: 0};
+                math.end = {node: text, delim: '', n: 0};
+                doc.math.push(math);
+              }
+            }, '']
+          }
         }
       };
     </script>
-    <script id="MathJax-script" async src="https://jsdelivr.net"></script>    
+    <script id="MathJax-script" async src="https://jsdelivr.net"></script>
+   
   </head>
 
   <body>
