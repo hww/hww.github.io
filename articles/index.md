@@ -74,6 +74,7 @@ Game-engine architecture, runtime systems, programming languages, compilers, vir
 Microcontroller firmware, FPGA/HDL, DSP, electronics, PCB design, signal integrity, and hardware prototyping.
 
 - **OOP on the Z80: Structures, vtables, and Types Without Overhead** — notes on an abandoned Lisp meta-assembler project for the Zilog Z80 that knew about types, covering driver vtables, compile-time type offsets, and virtual method dispatch on an 8-bit machine. [EN](https://hww.github.io/articles/2026/z80_oop/en/) · [RU](https://hww.github.io/articles/2026/z80_oop/ru/)
+- **ROS-Link: Lightweight Bidirectional Channel Protocol Specification** — [EN](https://hww.github.io/articles/2022/ros_link/out/ros_link/).
 
 ## Cross-Disciplinary Engineering
 
